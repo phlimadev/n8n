@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BarberFlow</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:#0d0d1a;color:#fff;overflow-x:hidden}
+:root{
+  --pink:#EA4B71;
+  --orange:#FF6B35;
+  --navy:#1A1A2E;
+  --navy2:#16213E;
+  --navy3:#0F3460;
+  --muted:#A8B2D8;
+  --glass:rgba(255,255,255,0.05);
+  --glass-border:rgba(255,255,255,0.1);
+}
+canvas#bg{position:fixed;top:0;left:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:0.35}
+section{position:relative;z-index:1}
+.container{max-width:1100px;margin:0 auto;padding:0 2rem}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;align-items:center;background:linear-gradient(180deg,#0d0d1a 0%,#1A1A2E 100%)}
+.hero-inner{text-align:center;padding:6rem 0 4rem}
+.badge{display:inline-flex;align-items:center;gap:.5rem;background:rgba(234,75,113,0.12);border:1px solid rgba(234,75,113,0.3);border-radius:2rem;padding:.35rem 1rem;font-size:.75rem;color:var(--pink);font-family:'JetBrains Mono',monospace;margin-bottom:2rem;letter-spacing:.04em}
+.badge span{width:6px;height:6px;border-radius:50%;background:var(--pink);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+h1{font-family:'Space Grotesk',sans-serif;font-size:clamp(2.8rem,6vw,5rem);font-weight:700;line-height:1.08;letter-spacing:-.03em;margin-bottom:1.5rem}
+h1 .accent{color:var(--pink)}
+.hero-sub{font-size:clamp(1rem,2vw,1.2rem);color:var(--muted);max-width:640px;margin:0 auto 2.5rem;line-height:1.7}
+.btn-group{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.85rem 2rem;border-radius:.6rem;font-size:.95rem;font-weight:600;font-family:'Space Grotesk',sans-serif;cursor:pointer;transition:.2s;text-decoration:none}
+.btn-primary{background:var(--pink);color:#fff;border:none}
+.btn-primary:hover{background:#d63d63;transform:translateY(-2px)}
+.btn-outline{background:transparent;color:#fff;border:1.5px solid var(--glass-border)}
+.btn-outline:hover{border-color:var(--pink);color:var(--pink)}
+.hero-logos{display:flex;gap:1.5rem;justify-content:center;margin-top:3rem;flex-wrap:wrap}
+.logo-pill{background:var(--glass);border:1px solid var(--glass-border);border-radius:2rem;padding:.4rem 1rem;font-size:.78rem;color:var(--muted);font-family:'JetBrains Mono',monospace}
+
+/* SECTIONS */
+.section{padding:6rem 0}
+.section-alt{background:#16213E}
+.section-label{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--pink);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.75rem}
+.section-title{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.8rem,3.5vw,2.8rem);font-weight:700;margin-bottom:1rem;line-height:1.15}
+.section-sub{color:var(--muted);font-size:1.05rem;max-width:560px;line-height:1.7}
+
+/* PROBLEM */
+.cards-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.5rem;margin-top:3rem}
+.card{background:var(--glass);border:1px solid var(--glass-border);border-radius:1rem;padding:2rem;transition:.3s}
+.card:hover{border-color:rgba(234,75,113,0.4);transform:translateY(-4px);box-shadow:0 0 32px rgba(234,75,113,0.1)}
+.card-icon{font-size:2rem;margin-bottom:1rem}
+.card h3{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:600;margin-bottom:.6rem}
+.card p{color:var(--muted);font-size:.9rem;line-height:1.6}
+
+/* FLOW */
+.flow-pipeline{display:flex;align-items:center;gap:0;margin-top:3.5rem;overflow-x:auto;padding-bottom:1rem}
+.flow-node{flex:1;min-width:180px;background:var(--glass);border:1px solid var(--glass-border);border-radius:1rem;padding:1.5rem 1.2rem;text-align:center;position:relative}
+.flow-node .node-icon{width:44px;height:44px;border-radius:.7rem;display:flex;align-items:center;justify-content:center;font-size:1.3rem;margin:0 auto .8rem}
+.node-trigger .node-icon{background:rgba(255,107,53,0.2);border:1px solid rgba(255,107,53,0.4)}
+.node-logic .node-icon{background:rgba(55,138,221,0.2);border:1px solid rgba(55,138,221,0.4)}
+.node-action .node-icon{background:rgba(234,75,113,0.2);border:1px solid rgba(234,75,113,0.4)}
+.node-reminder .node-icon{background:rgba(29,158,117,0.2);border:1px solid rgba(29,158,117,0.4)}
+.flow-node h4{font-family:'Space Grotesk',sans-serif;font-size:.9rem;font-weight:600;margin-bottom:.4rem}
+.flow-node p{color:var(--muted);font-size:.78rem;line-height:1.5}
+.flow-step{font-family:'JetBrains Mono',monospace;font-size:.65rem;color:var(--pink);margin-bottom:.5rem}
+.arrow{flex-shrink:0;width:40px;display:flex;align-items:center;justify-content:center;position:relative}
+.arrow::before{content:'';width:100%;height:2px;background:linear-gradient(90deg,rgba(234,75,113,0.3),rgba(234,75,113,0.7));display:block}
+.arrow::after{content:'▶';color:var(--pink);font-size:.7rem;position:absolute;right:0}
+@keyframes flowPulse{0%{left:0;opacity:0}50%{opacity:1}100%{left:100%;opacity:0}}
+
+/* TECH STACK */
+.cards-4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.2rem;margin-top:3rem}
+.tech-card{background:var(--glass);border:1px solid var(--glass-border);border-radius:1rem;padding:1.5rem;display:flex;gap:1rem;align-items:flex-start;transition:.3s}
+.tech-card:hover{border-color:rgba(234,75,113,0.4);transform:translateY(-3px)}
+.tech-dot{width:40px;height:40px;border-radius:.6rem;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;font-family:'JetBrains Mono',monospace}
+.t-n8n{background:rgba(234,75,113,0.2);color:var(--pink);border:1px solid rgba(234,75,113,0.3)}
+.t-wa{background:rgba(29,158,117,0.2);color:#1D9E75;border:1px solid rgba(29,158,117,0.3)}
+.t-gc{background:rgba(55,138,221,0.2);color:#378ADD;border:1px solid rgba(55,138,221,0.3)}
+.t-wh{background:rgba(255,107,53,0.2);color:var(--orange);border:1px solid rgba(255,107,53,0.3)}
+.tech-info h4{font-family:'Space Grotesk',sans-serif;font-size:.95rem;font-weight:600;margin-bottom:.3rem}
+.tech-info p{color:var(--muted);font-size:.8rem;line-height:1.5}
+
+/* RESULTS */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1.5rem;margin-top:3rem}
+.metric{background:var(--glass);border:1px solid var(--glass-border);border-radius:1rem;padding:2rem;text-align:center}
+.metric-num{font-family:'Space Grotesk',sans-serif;font-size:3.2rem;font-weight:700;color:var(--pink);line-height:1}
+.metric-label{color:var(--muted);font-size:.9rem;margin-top:.75rem;line-height:1.5}
+
+/* WORKFLOW VISUAL */
+.workflow-canvas{background:rgba(0,0,0,0.4);border:1px solid var(--glass-border);border-radius:1.2rem;padding:2.5rem;margin-top:3rem;position:relative;overflow:hidden}
+.workflow-canvas::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(255,255,255,0.04) 1px,transparent 1px);background-size:28px 28px}
+.wf-nodes{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;position:relative;z-index:1}
+.wf-node{background:#1e2340;border-radius:.7rem;padding:.9rem 1.2rem;font-size:.78rem;font-family:'JetBrains Mono',monospace;border:1.5px solid;display:flex;align-items:center;gap:.5rem;white-space:nowrap}
+.wf-trigger{border-color:#FF6B35;color:#FF6B35}
+.wf-if{border-color:#378ADD;color:#378ADD}
+.wf-set{border-color:#EA4B71;color:#EA4B71}
+.wf-http{border-color:#a855f7;color:#a855f7}
+.wf-msg{border-color:#1D9E75;color:#1D9E75}
+.wf-wait{border-color:#EF9F27;color:#EF9F27}
+.wf-arrow{color:var(--muted);font-size:.8rem}
+.wf-caption{text-align:center;color:var(--muted);font-size:.85rem;margin-top:1.5rem;font-style:italic}
+
+/* ABOUT */
+.about-card{background:linear-gradient(135deg,rgba(234,75,113,0.08),rgba(255,107,53,0.05));border:1px solid rgba(234,75,113,0.2);border-radius:1.2rem;padding:2.5rem;margin-top:3rem}
+.about-card p{color:var(--muted);line-height:1.8;font-size:1rem}
+.about-card p+p{margin-top:1rem}
+
+/* FOOTER */
+#footer{background:#0a0a14;padding:5rem 0 2rem;text-align:center}
+.footer-cta{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.6rem,3vw,2.5rem);font-weight:700;margin-bottom:1.5rem}
+.footer-bottom{border-top:1px solid var(--glass-border);padding-top:1.5rem;margin-top:3rem;color:var(--muted);font-size:.82rem}
+
+/* SCROLL REVEAL */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.reveal.visible{opacity:1;transform:none}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(234,75,113,0.4);border-radius:2px}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<!-- HERO -->
+<section id="hero">
+<div class="container">
+<div class="hero-inner reveal">
+  <div class="badge"><span></span> Automação Inteligente para Barbearias</div>
+  <h1>Automatize.<br><span class="accent">Agende.</span> Lucre.</h1>
+  <p class="hero-sub">BarberFlow transforma o WhatsApp da sua barbearia em uma máquina de agendamentos automáticos — sem contratar recepcionista, sem perder cliente.</p>
+  <div class="btn-group">
+    <a href="#como-funciona" class="btn btn-primary">Ver como funciona →</a>
+    <a href="#tecnologia" class="btn btn-outline">Tecnologia por trás</a>
+  </div>
+  <div class="hero-logos">
+    <span class="logo-pill">⚡ n8n</span>
+    <span class="logo-pill">💬 WhatsApp Business</span>
+    <span class="logo-pill">📅 Google Calendar</span>
+  </div>
+</div>
+</div>
+</section>
+
+<!-- PROBLEMA -->
+<section class="section section-alt" id="problema">
+<div class="container">
+  <div class="reveal">
+    <div class="section-label">// O problema</div>
+    <h2 class="section-title">A barbearia ainda agenda na mão?</h2>
+    <p class="section-sub">Métodos manuais custam tempo, dinheiro e clientes. Confira os principais problemas do modelo tradicional.</p>
+  </div>
+  <div class="cards-3">
+    <div class="card reveal">
+      <div class="card-icon">🗓️</div>
+      <h3>Agendamentos no boca a boca</h3>
+      <p>Clientes esquecem, horários colidem, conflitos de agenda aparecem na hora errada — na frente do próximo cliente.</p>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">📵</div>
+      <h3>Barbeiro interrompido no corte</h3>
+      <p>Celular tocando durante o atendimento. Mensagem não respondida = cliente perdido para a concorrência.</p>
+    </div>
+    <div class="card reveal">
+      <div class="card-icon">💸</div>
+      <h3>Clientes sem lembrete = no-shows</h3>
+      <p>Horário vago, lucro zero. Cada falta não avisada é prejuízo direto no caixa da barbearia.</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- COMO FUNCIONA -->
+<section class="section" id="como-funciona">
+<div class="container">
+  <div class="reveal">
+    <div class="section-label">// Como funciona</div>
+    <h2 class="section-title">Fluxo 100% automático</h2>
+    <p class="section-sub">Do contato inicial ao lembrete pré-horário, tudo acontece sem nenhuma intervenção humana.</p>
+  </div>
+  <div class="flow-pipeline reveal">
+    <div class="flow-node node-trigger">
+      <div class="flow-step">01</div>
+      <div class="node-icon">💬</div>
+      <h4>Cliente manda mensagem</h4>
+      <p>Contato via WhatsApp Business inicia o fluxo automaticamente</p>
+    </div>
+    <div class="arrow"></div>
+    <div class="flow-node node-logic">
+      <div class="flow-step">02</div>
+      <div class="node-icon">🤖</div>
+      <h4>n8n processa e responde</h4>
+      <p>Oferece horários disponíveis em tempo real via Google Calendar</p>
+    </div>
+    <div class="arrow"></div>
+    <div class="flow-node node-action">
+      <div class="flow-step">03</div>
+      <div class="node-icon">✅</div>
+      <h4>Cliente escolhe e confirma</h4>
+      <p>Confirmação automática e bloqueio do horário na agenda</p>
+    </div>
+    <div class="arrow"></div>
+    <div class="flow-node node-reminder">
+      <div class="flow-step">04</div>
+      <div class="node-icon">🔔</div>
+      <h4>Lembrete 24h antes</h4>
+      <p>Mensagem automática reduz no-shows e garante o comparecimento</p>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- TECNOLOGIA -->
+<section class="section section-alt" id="tecnologia">
+<div class="container">
+  <div class="reveal">
+    <div class="section-label">// Stack técnico</div>
+    <h2 class="section-title">Construído com ferramentas reais de mercado</h2>
+    <p class="section-sub">Stack 100% integrável com sistemas existentes — sem código, sem servidor dedicado.</p>
+  </div>
+  <div class="cards-4">
+    <div class="tech-card reveal">
+      <div class="tech-dot t-n8n">n8n</div>
+      <div class="tech-info">
+        <h4>n8n</h4>
+        <p>Orquestração de todos os fluxos de automação de ponta a ponta</p>
+      </div>
+    </div>
+    <div class="tech-card reveal">
+      <div class="tech-dot t-wa">WA</div>
+      <div class="tech-info">
+        <h4>WhatsApp Business API</h4>
+        <p>Canal de comunicação direto e familiar com o cliente final</p>
+      </div>
+    </div>
+    <div class="tech-card reveal">
+      <div class="tech-dot t-gc">GC</div>
+      <div class="tech-info">
+        <h4>Google Calendar</h4>
+        <p>Gestão de agenda em tempo real com verificação de disponibilidade</p>
+      </div>
+    </div>
+    <div class="tech-card reveal">
+      <div class="tech-dot t-wh">WH</div>
+      <div class="tech-info">
+        <h4>Webhook + HTTP Nodes</h4>
+        <p>Integração entre sistemas via APIs REST sem código manual</p>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- RESULTADOS -->
+<section class="section" id="resultados">
+<div class="container">
+  <div class="reveal">
+    <div class="section-label">// Resultados esperados</div>
+    <h2 class="section-title">Mais tempo na tesoura.<br>Menos tempo no celular.</h2>
+  </div>
+  <div class="metrics">
+    <div class="metric reveal">
+      <div class="metric-num">↓80%</div>
+      <div class="metric-label">Redução de no-shows com lembretes automáticos</div>
+    </div>
+    <div class="metric reveal">
+      <div class="metric-num">24/7</div>
+      <div class="metric-label">Agendamentos disponíveis fora do horário comercial</div>
+    </div>
+    <div class="metric reveal">
+      <div class="metric-num">0 min</div>
+      <div class="metric-label">Tempo do barbeiro gasto em agendamentos manuais</div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- WORKFLOW VISUAL -->
+<section class="section section-alt">
+<div class="container">
+  <div class="reveal">
+    <div class="section-label">// Fluxo no n8n</div>
+    <h2 class="section-title">Visualização do workflow real</h2>
+    <p class="section-sub">Cada nó representa uma etapa da automação — adaptável para qualquer barbearia.</p>
+  </div>
+  <div class="workflow-canvas reveal">
+    <div class="wf-nodes">
+      <span class="wf-node wf-trigger">⚡ WhatsApp Trigger</span>
+      <span class="wf-arrow">→</span>
+      <span class="wf-node wf-if">⚡ IF: horário disponível?</span>
+      <span class="wf-arrow">→</span>
+      <span class="wf-node wf-set">⚡ Set: montar resposta</span>
+      <span class="wf-arrow">→</span>
+      <span class="wf-node wf-http">⚡ HTTP: Google Calendar</span>
+      <span class="wf-arrow">→</span>
+      <span class="wf-node wf-msg">⚡ Send: confirmação</span>
+      <span class="wf-arrow">→</span>
+      <span class="wf-node wf-wait">⏳ Wait: 24h</span>
+      <span class="wf-arrow">→</span>
+      <span class="wf-node wf-msg">⚡ Send: lembrete</span>
+    </div>
+    <p class="wf-caption">Fluxo desenvolvido em n8n — visual real do canvas de automação</p>
+  </div>
+</div>
+</section>
+
+<!-- SOBRE -->
+<section class="section" id="sobre">
+<div class="container">
+  <div class="reveal">
+    <div class="section-label">// Sobre o projeto</div>
+    <h2 class="section-title">Tecnologia acessível para pequenos negócios</h2>
+  </div>
+  <div class="about-card reveal">
+    <p>Este projeto foi desenvolvido como aplicação prática de automação de processos com foco em pequenos negócios. A proposta nasce de um problema real: barbearias independentes perdem clientes e receita por falta de um sistema de agendamento eficiente.</p>
+    <p>Utilizando o n8n como plataforma de orquestração low-code, o BarberFlow demonstra como tecnologias acessíveis e sem necessidade de infraestrutura dedicada podem transformar operações manuais em fluxos inteligentes, escaláveis e de baixo custo — democratizando a automação para quem mais precisa.</p>
+  </div>
+</div>
+</section>
+
+<!-- FOOTER -->
+<footer id="footer">
+<div class="container">
+  <div class="reveal">
+    <p class="section-label">// Pronto para começar?</p>
+    <h2 class="footer-cta">Automatize sua barbearia hoje.</h2>
+    <a href="#" class="btn btn-primary" style="font-size:1.05rem;padding:1rem 2.5rem">Entrar em contato →</a>
+    <div class="footer-bottom">
+      <p>BarberFlow · Automação Inteligente para Barbearias · Desenvolvido com n8n</p>
+    </div>
+  </div>
+</div>
+</footer>
+
+<script>
+const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let W, H, dots = [];
+function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight}
+resize();
+window.addEventListener('resize', resize);
+for(let i=0;i<70;i++){
+  dots.push({x:Math.random()*2000,y:Math.random()*2000,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3})
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  dots.forEach(d=>{d.x+=d.vx;d.y+=d.vy;if(d.x<0||d.x>2000)d.vx*=-1;if(d.y<0||d.y>2000)d.vy*=-1});
+  dots.forEach((a,i)=>{
+    dots.slice(i+1).forEach(b=>{
+      const dx=a.x-b.x,dy=a.y-b.y,dist=Math.sqrt(dx*dx+dy*dy);
+      if(dist<200){
+        ctx.beginPath();
+        ctx.moveTo(a.x*W/2000,a.y*H/2000);
+        ctx.lineTo(b.x*W/2000,b.y*H/2000);
+        ctx.strokeStyle=`rgba(234,75,113,${.3*(1-dist/200)})`;
+        ctx.lineWidth=.5;
+        ctx.stroke();
+      }
+    });
+    ctx.beginPath();
+    ctx.arc(a.x*W/2000,a.y*H/2000,1.5,0,Math.PI*2);
+    ctx.fillStyle='rgba(234,75,113,0.5)';
+    ctx.fill();
+  });
+  requestAnimationFrame(draw);
+}
+draw();
+
+const observer = new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible')}});
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+</script>
+</body>
+</html>
